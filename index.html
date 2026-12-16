@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Corrupto-meter</title>
+<meta name="claude:search" content="A satirical Indian election-poster page that ranks ten real politicians on a ten-point corruption meter built from reported court records, with a drag slider, cut-out photographs and case files. Enter a PIN code to get the neta from your postal block, or answer three questions about everyday corruption to be matched with your closest twin. Scrolls one full screen at a time, like a flipbook of hoardings. Think wanted poster crossed with a court docket.">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Rozha+One&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#0B0A09;
+  --bone:#F2EEE3;
+  --sindoor:#DE2A18;
+  --haldi:#FFC400;
+  --neel:#2340C8;
+  --paan:#14904E;
+  --rust:#C8781A;
+  --ash:#847B6C;
+  --poster:'Anton',Impact,'Arial Narrow',sans-serif;
+  --name:'Rozha One',Georgia,serif;
+  --rec:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0;border-radius:0}
+html{
+  background:var(--void);
+  scroll-snap-type:y mandatory;
+  scroll-behavior:smooth;
+  -webkit-text-size-adjust:100%;
+}
+body{font-family:var(--rec);color:var(--bone);overflow-x:hidden}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+::selection{background:var(--haldi);color:var(--void)}
+
+/* ---------- full-bleed bands, each one screen ---------- */
+.band{
+  scroll-snap-align:start;
+  scroll-snap-stop:always;
+  min-height:100svh;
+  display:flex;flex-direction:column;
+  position:relative;
+  padding:0 clamp(14px,3.2vw,52px);
+}
+.band.mid{justify-content:center}
+.flag{display:flex;height:7px;flex:0 0 7px}
+.flag i{flex:1}
+.flag i:nth-child(1){background:var(--sindoor)}
+.flag i:nth-child(2){background:var(--haldi)}
+.flag i:nth-child(3){background:var(--paan)}
+.flag i:nth-child(4){background:var(--neel)}
+
+/* ---------- masthead ---------- */
+.mast{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;
+  padding:12px 0 10px;border-bottom:3px solid var(--bone)}
+.mast h1{font-family:var(--poster);font-size:clamp(20px,2.4vw,32px);
+  letter-spacing:.02em;text-transform:uppercase;line-height:1}
+.mast .sub{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ash)}
+.mast .right{margin-left:auto;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--haldi)}
+
+/* ---------- ticker ---------- */
+.ticker{background:var(--haldi);color:var(--void);overflow:hidden;white-space:nowrap;
+  border-bottom:3px solid var(--void);flex:0 0 auto}
+.ticker span{display:inline-block;padding:7px 0;font-weight:600;font-size:12px;
+  letter-spacing:.16em;text-transform:uppercase;animation:roll 34s linear infinite}
+.ticker b{padding:0 14px;color:var(--sindoor)}
+@keyframes roll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.ticker span{animation:none}}
+
+/* ================= HERO ================= */
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.95fr);
+  gap:clamp(20px,3vw,56px);align-items:center;flex:1 1 auto;padding:clamp(18px,3vh,44px) 0}
+.kick{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--sindoor);
+  margin-bottom:10px}
+.hero h2{font-family:var(--poster);text-transform:uppercase;
+  font-size:clamp(40px,8.4vw,124px);line-height:.84;letter-spacing:-.01em}
+.hero h2 em{font-style:normal;color:var(--haldi)}
+.hero p.lede{margin-top:16px;font-size:clamp(13px,1.15vw,16px);line-height:1.55;
+  max-width:52ch;color:#CFC8B8}
+.stamp{display:inline-block;margin-top:18px;transform:rotate(-3.5deg);
+  border:3px solid var(--sindoor);color:var(--sindoor);padding:5px 12px;
+  font-weight:600;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+
+/* the big jump slab */
+.slab{margin-top:clamp(16px,2.4vh,30px);display:block;width:100%;text-align:left;
+  background:var(--sindoor);color:var(--bone);border:3px solid var(--bone);
+  padding:clamp(12px,1.8vh,20px) clamp(14px,1.6vw,24px);
+  transition:transform .12s ease, background .12s ease}
+.slab .big{font-family:var(--poster);text-transform:uppercase;line-height:.9;
+  font-size:clamp(26px,4.4vw,58px)}
+.slab .small{margin-top:6px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  display:flex;gap:10px;align-items:center}
+.slab:hover,.slab:focus-visible{background:var(--haldi);color:var(--void);
+  border-color:var(--void);transform:translate(-3px,-3px);outline:0}
+.slab:hover .arrowd,.slab:focus-visible .arrowd{fill:var(--void)}
+
+/* PIN panel */
+.pin{background:var(--bone);color:var(--void);border:3px solid var(--void);
+  box-shadow:14px 14px 0 var(--neel);padding:clamp(14px,2vh,22px) clamp(14px,1.4vw,22px);
+  position:relative}
+.pin h3{font-family:var(--poster);text-transform:uppercase;line-height:.92;
+  font-size:clamp(20px,2.5vw,34px)}
+.pin .note{margin-top:8px;font-size:11px;line-height:1.5;color:#5C5547}
+.pinrow{display:flex;margin-top:14px;border:3px solid var(--void)}
+.pinrow input{flex:1 1 auto;min-width:0;font:600 clamp(18px,2vw,26px)/1 var(--rec);
+  letter-spacing:.3em;padding:12px 10px;border:0;background:#FFF;color:var(--void)}
+.pinrow input:focus{outline:3px solid var(--haldi);outline-offset:-3px}
+.pinrow button{flex:0 0 auto;background:var(--void);color:var(--bone);
+  padding:0 clamp(12px,1.2vw,20px);font-weight:600;font-size:11px;
+  letter-spacing:.16em;text-transform:uppercase}
+.pinrow button:hover{background:var(--sindoor)}
+.pinout{margin-top:12px;font-size:12px;line-height:1.5;min-height:1.2em;font-weight:600}
+.pinout.bad{color:var(--sindoor)}
+.scribble{position:absolute;right:-6px;top:-54px;width:150px;pointer-events:none}
+.scribble text{font-family:var(--name);font-size:19px;fill:var(--haldi)}
+.hint-arrow{display:none}
+
+.foot-note{flex:0 0 auto;display:flex;gap:18px;flex-wrap:wrap;align-items:center;
+  padding:12px 0 16px;border-top:1px solid #2A2621;font-size:10px;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--ash)}
+
+/* ================= METER ================= */
+.secttl{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  padding:14px 0 10px;border-bottom:3px solid var(--bone);flex:0 0 auto}
+.secttl h2{font-family:var(--poster);text-transform:uppercase;
+  font-size:clamp(18px,2.2vw,30px);line-height:1}
+.secttl .s{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--ash)}
+.secttl .n{margin-left:auto;font-family:var(--poster);color:var(--haldi);font-size:clamp(16px,1.8vw,24px)}
+
+.meter{background:var(--bone);color:var(--void);flex:1 1 auto;display:flex;flex-direction:column;
+  margin:0 calc(-1 * clamp(14px,3.2vw,52px));padding:0 clamp(14px,3.2vw,52px)}
+.pinflash{background:var(--neel);color:var(--bone);font-size:11px;font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;padding:7px 10px;margin:10px 0 0;display:none}
+.pinflash.on{display:block}
+.mgrid{display:grid;grid-template-columns:minmax(210px,24%) minmax(0,1fr);
+  gap:clamp(14px,2vw,34px);flex:1 1 auto;align-items:start;padding:clamp(10px,1.6vh,20px) 0}
+
+.plate{position:relative;overflow:hidden;border:3px solid var(--void);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  min-height:clamp(190px,34vh,300px);background:var(--paan)}
+.plate .ghost{position:absolute;inset:auto -8px -14% auto;font-family:var(--poster);
+  font-size:clamp(130px,19vh,230px);line-height:.72;color:rgba(11,10,9,.17);pointer-events:none}
+.plate .pic{position:relative;z-index:1;height:clamp(150px,27vh,250px);
+  display:flex;align-items:flex-end;justify-content:center;padding-top:8px}
+.plate .pic img{height:100%;width:auto;object-fit:contain;filter:contrast(1.08) saturate(.92)}
+.plate .pic svg{height:100%;width:auto}
+.plate .cap{position:relative;z-index:2;background:var(--void);color:var(--bone);
+  padding:7px 9px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  display:flex;justify-content:space-between;gap:8px}
+.plate .cap b{color:var(--haldi)}
+.idcard{border:3px solid var(--void);border-top:0;background:#FFF;color:var(--void);
+  padding:8px 9px;font-size:10px;line-height:1.5;letter-spacing:.06em}
+.idcard .k{color:#6B6456;text-transform:uppercase;letter-spacing:.14em}
+
+.dossier h3{font-family:var(--name);font-size:clamp(26px,3.6vw,52px);line-height:1;
+  letter-spacing:-.01em}
+.dossier .post{margin-top:4px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6B6456}
+.dossier .head{margin-top:12px;font-family:var(--poster);text-transform:uppercase;
+  font-size:clamp(15px,1.7vw,24px);line-height:1.05;max-width:26ch}
+.dossier .desc{margin-top:10px;font-size:clamp(11.5px,.92vw,13.5px);line-height:1.62;max-width:62ch;color:#2E2A24}
+.dossier .desc i{font-style:italic}
+.rec{margin-top:12px;max-width:50ch}
+.rec .row{display:flex;align-items:baseline;gap:10px;padding:5px 0;
+  border-bottom:1px solid rgba(11,10,9,.28)}
+.rec dt{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#6B6456;flex:0 0 auto}
+.rec .lead{flex:1 1 auto;min-width:14px;border-bottom:2px dotted rgba(11,10,9,.35);transform:translateY(-4px)}
+.rec dd{font-size:11.5px;font-weight:600;text-align:right;flex:0 0 auto}
+.rec dd.hot{color:var(--sindoor)}
+
+/* dial */
+.dial{flex:0 0 auto;padding:0 0 clamp(12px,2vh,20px)}
+.tiles{display:flex;overflow-x:auto;scroll-snap-type:x proximity;
+  border:3px solid var(--void);background:var(--void);scrollbar-width:none}
+.tiles::-webkit-scrollbar{display:none}
+.tile{flex:1 0 9.1%;min-width:62px;scroll-snap-align:center;position:relative;
+  background:var(--bone);border-right:1px solid var(--void);
+  height:clamp(66px,10vh,96px);display:flex;align-items:flex-end;justify-content:center;
+  overflow:hidden;padding:0}
+.tile:last-child{border-right:0}
+.tile img,.tile svg{height:100%;width:auto;opacity:.9;filter:grayscale(.55) contrast(1.1)}
+.tile .n{position:absolute;left:0;top:0;z-index:2;background:var(--void);color:var(--bone);
+  font-family:var(--poster);font-size:12px;padding:2px 6px}
+.tile[aria-current="true"]{background:var(--haldi)}
+.tile[aria-current="true"] img,.tile[aria-current="true"] svg{opacity:1;filter:none}
+.tile[aria-current="true"] .n{background:var(--sindoor)}
+.tile:hover img,.tile:hover svg{opacity:1}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;margin:12px 0 0;
+  background:transparent;display:block;cursor:grab}
+input[type=range]:active{cursor:grabbing}
+input[type=range]::-webkit-slider-runnable-track{height:16px;background:var(--void);
+  border:3px solid var(--void)}
+input[type=range]::-moz-range-track{height:16px;background:var(--void);border:3px solid var(--void)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;height:34px;width:34px;
+  margin-top:-12px;background:var(--sindoor);border:3px solid var(--bone);
+  box-shadow:0 0 0 3px var(--void)}
+input[type=range]::-moz-range-thumb{height:34px;width:34px;background:var(--sindoor);
+  border:3px solid var(--bone);box-shadow:0 0 0 3px var(--void)}
+input[type=range]:focus-visible::-webkit-slider-thumb{background:var(--haldi)}
+.legend{display:flex;justify-content:space-between;margin-top:7px;
+  font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#6B6456}
+
+/* ================= QUIZ ================= */
+.quiz{background:var(--sindoor);color:var(--bone);
+  margin:0 calc(-1 * clamp(14px,3.2vw,52px));padding:0 clamp(14px,3.2vw,52px);
+  flex:1 1 auto;display:flex;flex-direction:column}
+.quiz .secttl{border-color:var(--bone)}
+.quiz .secttl .s,.quiz .secttl .n{color:var(--haldi)}
+.qs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.4vw,22px);
+  flex:1 1 auto;align-content:center;padding:clamp(10px,2vh,24px) 0}
+.q{display:flex;flex-direction:column;border:3px solid var(--bone);
+  background:rgba(11,10,9,.17);padding:clamp(10px,1.4vh,16px)}
+.ask{display:flex;gap:9px;align-items:flex-start;padding-bottom:9px;
+  border-bottom:2px solid rgba(242,238,227,.45)}
+.ask .num{font-family:var(--poster);font-size:clamp(22px,2.6vw,40px);line-height:.9;color:var(--haldi)}
+.ask .txt{font-family:var(--poster);text-transform:uppercase;line-height:1.1;
+  font-size:clamp(13px,1.32vw,21px)}
+.opts{display:flex;flex-direction:column;gap:7px;margin-top:12px;flex:1 1 auto;justify-content:center}
+.opt{display:flex;gap:9px;align-items:flex-start;text-align:left;
+  border:2px solid rgba(242,238,227,.5);padding:10px 10px;
+  font-size:clamp(11px,.95vw,14.5px);line-height:1.42;transition:background .1s}
+.opt .box{flex:0 0 auto;width:12px;height:12px;border:2px solid var(--bone);margin-top:2px}
+.opt:hover{background:rgba(242,238,227,.14)}
+.opt[aria-pressed="true"]{background:var(--bone);color:var(--void);border-color:var(--void)}
+.opt[aria-pressed="true"] .box{background:var(--sindoor);border-color:var(--void)}
+.qfoot{flex:0 0 auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap;
+  padding:0 0 clamp(12px,2vh,22px)}
+.go{background:var(--haldi);color:var(--void);border:3px solid var(--void);
+  padding:11px 20px;font-family:var(--poster);text-transform:uppercase;
+  font-size:clamp(14px,1.5vw,21px);line-height:1}
+.go:hover:not(:disabled){background:var(--void);color:var(--haldi);border-color:var(--haldi)}
+.go:disabled{opacity:.42;cursor:not-allowed}
+.hint{font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+
+/* ================= SCAN ================= */
+.scan{display:none}
+.scan.on{display:flex}
+.term{font-size:clamp(11px,1vw,14px);line-height:2;max-width:78ch}
+.ln{opacity:0;animation:in .22s forwards}
+.ln.hit{color:var(--haldi);font-weight:600}
+@keyframes in{to{opacity:1}}
+.bar{height:16px;border:3px solid var(--bone);margin-top:18px;max-width:560px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--haldi);width:0;animation:fill 2.4s linear forwards}
+@keyframes fill{to{width:100%}}
+
+/* ================= RESULT ================= */
+.out{display:none;background:var(--bone);color:var(--void);
+  margin:0 calc(-1 * clamp(14px,3.2vw,52px));padding:0 clamp(14px,3.2vw,52px)}
+.out.on{display:flex;flex-direction:column;flex:1 1 auto}
+.pct{font-family:var(--poster);color:var(--sindoor);font-size:clamp(16px,1.8vw,24px)}
+.verd{margin-top:12px;border-left:6px solid var(--sindoor);padding:8px 0 8px 12px;
+  font-family:var(--name);font-size:clamp(15px,1.7vw,24px);line-height:1.22;max-width:40ch}
+.again{margin-top:14px;align-self:flex-start;border:3px solid var(--void);
+  padding:9px 16px;font-weight:600;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.again:hover{background:var(--void);color:var(--bone)}
+
+/* ================= FOOT ================= */
+.foot{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(20px,4vh,54px) 0;gap:16px}
+.foot h2{font-family:var(--poster);text-transform:uppercase;font-size:clamp(20px,2.6vw,36px);line-height:1}
+.foot p{font-size:11.5px;line-height:1.72;max-width:76ch;color:#BDB6A7}
+.foot .hard{color:var(--bone)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:4px}
+.cols h4{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--haldi);
+  padding-bottom:5px;border-bottom:1px solid #2A2621;margin-bottom:7px}
+.cols a{color:#BDB6A7;text-decoration:none;border-bottom:1px solid #3A352D;
+  font-size:10.5px;line-height:1.9;display:block}
+.cols a:hover{color:var(--haldi);border-color:var(--haldi)}
+.cols li{list-style:none;font-size:10.5px;line-height:1.75;color:#9A9385}
+
+/* ---------- responsive ---------- */
+@media (max-width:980px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:20px}
+  .scribble{display:none}
+  .hint-arrow{display:inline-block;color:var(--haldi)}
+  .mgrid{grid-template-columns:minmax(0,1fr)}
+  .plate{min-height:0}
+  .plate .pic{height:clamp(130px,20vh,190px)}
+  .qs{grid-template-columns:minmax(0,1fr);gap:9px;align-content:start}
+  .opts{gap:4px}
+}
+@media (max-height:790px) and (min-width:981px){
+  .hero{padding:8px 0}
+  .hero h2{font-size:clamp(34px,6.4vw,88px)}
+  .hero p.lede{margin-top:11px;font-size:13px}
+  .slab{margin-top:14px}
+  .stamp{margin-top:12px}
+  .foot-note{padding:8px 0 10px}
+  .pin{padding:14px 16px}
+}
+@media (max-width:980px),(max-height:620px){
+  html{scroll-snap-type:y proximity}
+  .band{scroll-snap-stop:normal}
+}
+@media (max-width:620px){
+  .legend{flex-direction:column;gap:2px}
+  .tile{min-width:54px}
+  .hero{padding:14px 0}
+  .hero h2{font-size:clamp(38px,12.4vw,62px)}
+  .hero p.lede{font-size:12.5px;margin-top:12px}
+  .pin .note{font-size:10.5px}
+  .foot-note{gap:10px;padding:10px 0 12px}
+  .foot-note span:nth-child(n+3){display:none}
+  .dossier .desc{font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- ======================= 1. HERO ======================= -->
+<section class="band" id="top">
+  <div class="flag"><i></i><i></i><i></i><i></i></div>
+  <header class="mast">
+    <h1>The Corrupto-meter</h1>
+    <span class="sub">Ten netas &middot; one dial &middot; the court file</span>
+    <span class="right">Est. 2026 &middot; Mock edition</span>
+  </header>
+  <div class="ticker"><span id="run"></span></div>
+
+  <div class="hero">
+    <div>
+      <div class="kick">A satire, built only from judgments that still stand</div>
+      <h2>How corrupt<br>are <em>you</em>?</h2>
+      <p class="lede">Nine of the ten people on this dial were convicted in a corruption case by an Indian court. One never had a case filed against him at all. Drag the dial and read what the court actually said. Then find out which of them you are.</p>
+      <span class="stamp">Certified unofficial</span>
+
+      <button class="slab" id="toQuiz" type="button">
+        <span class="big">Take the three-question test &rarr;</span>
+        <span class="small">
+          <svg class="arrowd" width="16" height="16" viewBox="0 0 16 16" fill="#F2EEE3"><path d="M8 0h2v10l4-4 1.4 1.4L9 14 2.6 7.4 4 6l4 4z"/></svg>
+          Helmet &middot; stapler &middot; pending file
+        </span>
+      </button>
+    </div>
+
+    <div class="pin">
+      <svg class="scribble" viewBox="0 0 150 70" aria-hidden="true">
+        <text x="2" y="18" transform="rotate(-7 2 18)">yes, this box</text>
+        <path d="M96 24 C122 30 130 44 118 60" fill="none" stroke="#FFC400" stroke-width="3" stroke-linecap="round"/>
+        <path d="M110 48 L118 62 L104 62" fill="none" stroke="#FFC400" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h3>Put your PIN code.<br>Meet your block's neta.</h3>
+      <p class="note">Six digits. We read the postal block off the first two or three, the way India Post does, and hand you whoever on our list of ten comes from there. Nothing is sent anywhere. Nothing is stored.</p>
+      <div class="pinrow">
+        <input id="pinIn" inputmode="numeric" maxlength="6" placeholder="110001" aria-label="Six digit PIN code">
+        <button id="pinGo" type="button">Find</button>
+      </div>
+      <div class="pinout" id="pinOut"></div>
+    </div>
+  </div>
+
+  <div class="foot-note">
+    <span>&darr; One screen at a time</span>
+    <span>Drag the dial &middot; arrow keys work too</span>
+    <span>Photographs are freely licensed, cut out by hand</span>
+  </div>
+</section>
+
+<!-- ======================= 2. THE METER ======================= -->
+<section class="band" id="meter">
+  <div class="meter">
+    <div class="secttl">
+      <h2>The dial</h2>
+      <span class="s">1 is nothing on file &middot; 10 is five convictions</span>
+      <span class="n" id="tagnum">1</span>
+    </div>
+    <div class="pinflash" id="pinFlash"></div>
+
+    <div class="mgrid">
+      <div>
+        <div class="plate">
+          <span class="ghost" id="bignum">1</span>
+          <div class="pic" id="portrait"></div>
+          <div class="cap"><span id="tagtxt">Nothing on file</span><b id="capnum">01</b></div>
+        </div>
+        <div class="idcard">
+          <span class="k">Verdict in one line</span><br>
+          <span id="idline">No corruption case was ever filed.</span>
+        </div>
+      </div>
+
+      <div class="dossier">
+        <h3 id="nm"></h3>
+        <div class="post" id="po"></div>
+        <div class="head" id="head"></div>
+        <div class="desc" id="desc"></div>
+        <dl class="rec" id="rec"></dl>
+      </div>
+    </div>
+
+    <div class="dial">
+      <div class="tiles" id="tiles"></div>
+      <input id="slider" type="range" min="1" max="10" step="1" value="1" aria-label="Corruption meter, 1 to 10">
+      <div class="legend"><span>&#8592; Nothing on file</span><span>Five convictions &#8594;</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 3. THE QUIZ ======================= -->
+<section class="band" id="quiz">
+  <div class="quiz">
+    <div class="secttl">
+      <h2>Find your corrupt neta twin</h2>
+      <span class="s">Three questions &middot; no right answers</span>
+      <span class="n">02</span>
+    </div>
+    <div class="qs" id="qs"></div>
+    <div class="qfoot">
+      <button class="go" id="runBtn" type="button" disabled>Run the match</button>
+      <span class="hint" id="hint">0 of 3 answered</span>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 4. SCAN ======================= -->
+<section class="band mid scan" id="scan">
+  <div class="term" id="scanin"></div>
+  <div class="bar"><i></i></div>
+</section>
+
+<!-- ======================= 5. RESULT ======================= -->
+<section class="band out" id="out">
+  <div class="secttl" style="border-color:var(--void)">
+    <h2>Your twin</h2>
+    <span class="s" style="color:#6B6456">Match confidence, entirely invented</span>
+    <span class="pct" id="pct">00%</span>
+  </div>
+  <div class="mgrid">
+    <div>
+      <div class="plate">
+        <span class="ghost" id="obig">1</span>
+        <div class="pic" id="oport"></div>
+        <div class="cap"><span id="otag"></span><b id="ocap"></b></div>
+      </div>
+    </div>
+    <div class="dossier">
+      <h3 id="onm"></h3>
+      <div class="post" id="opo"></div>
+      <div class="head" id="ohead"></div>
+      <div class="desc" id="odesc"></div>
+      <div class="verd" id="overd"></div>
+      <button class="again" id="again" type="button">Answer differently</button>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 6. THE SERIOUS BIT ======================= -->
+<section class="band mid" id="about">
+  <div class="foot">
+    <h2>Before anybody gets upset</h2>
+    <p class="hard">Every person on this page is real and every case line is taken from reported court proceedings. Nine of the ten were convicted in a corruption case. The tenth, at stop one, had no case filed against him at all, which is the whole point of putting him there. Nobody on this page is accused of anything a court has not already found, and nobody who was acquitted, discharged, or whose case was quashed, appears on it at all.</p>
+    <p>The ten-point score is an editorial ranking, not a legal measure. It reads roughly as what the court handed down and how much of it survived appeal. It is not a claim that one person stole more than another. Where reported figures disagree, as they badly do for one 1996 raid, this page says so instead of picking a number. The PIN code lookup matches a postal block to a person on this list of ten and makes no claim whatsoever about anyone currently representing you.</p>
+    <p>Photographs are reproduced from Wikimedia Commons under their stated free licences, cropped and with backgrounds removed. Four netas have no freely licensed photograph available, so they are drawn as stencils and marked on their card. A stencil is not a likeness.</p>
+
+    <div class="cols">
+      <div>
+        <h4>Photograph credits</h4>
+        <ul>
+          <li>Lalu Prasad Yadav &mdash; Press Information Bureau, Government of India, GODL-India</li>
+          <li>Om Prakash Chautala &mdash; Priyash001, CC0</li>
+          <li>V. K. Sasikala &mdash; Puthiyathalaimurai TV, CC BY 3.0</li>
+          <li>Madhu Koda &mdash; Prime Minister's Office, PIB, GODL-India</li>
+          <li>R. Balakrishna Pillai &mdash; Sai K Shanmugam, Shanmugam Studio, Kollam, CC BY-SA 4.0</li>
+          <li>Manik Sarkar &mdash; Press Information Bureau, Government of India, GODL-India</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Where the cases come from</h4>
+        <a href="https://scroll.in/latest/1017418/scroll_in">Doranda fodder verdict</a>
+        <a href="https://www.business-standard.com/article/pti-stories/jbt-scam-hc-upholds-10-year-jail-term-of-chautalas-115030500221_1.html">Chautala, ten years upheld</a>
+        <a href="https://scroll.in/latest/829267/scroll_in">Sasikala, Supreme Court 2017</a>
+        <a href="https://www.business-standard.com/article/economy-policy/sukhram-sentenced-to-5-yrs-jail-in-1996-telecom-scam-111111900111_1.html">Sukh Ram, five years</a>
+        <a href="https://business-standard.com/article/pti-stories/bangaru-laxman-gets-4-years-jail-in-fictitious-arms-deal-case-112042800154_1.html">Bangaru Laxman, four years</a>
+      </div>
+      <div>
+        <h4>And the rest</h4>
+        <a href="https://www.deccanherald.com/india/delhi/coal-scam-delhi-hc-dismisses-madhu-kodas-plea-seeking-stay-on-conviction-3238292">Madhu Koda, stay refused</a>
+        <a href="https://scroll.in/latest/975046/scroll_in">Dilip Ray, three years</a>
+        <a href="https://www.business-standard.com/amp/article/news-ians/mp-rasheed-masood-jailed-faces-disqualification-113100100678_1.html">Rasheed Masood, disqualified</a>
+        <a href="https://www.governancenow.com/news/regular-story/former-kerala-minister-gets-one-year-ri-graft-case">Balakrishna Pillai, one year RI</a>
+        <a href="https://www.business-standard.com/article/news-ians/cpi-m-s-manik-sarkar-is-india-s-poorest-cm-118020100476_1.html">Manik Sarkar's affidavits</a>
+        <a href="https://en.wikipedia.org/wiki/Postal_Index_Number">PIN code zones, India Post</a>
+      </div>
+    </div>
+  </div>
+  <div class="flag"><i></i><i></i><i></i><i></i></div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+const goTo=id=>window.scrollTo({top:$(id).offsetTop,behavior:"smooth"});
+
+/* =======================================================================
+   The cast. Nine convictions that still stand, plus one man with no case.
+   `pic` is a freely licensed photograph, cut out. Where none exists the
+   stencil is drawn from `skin/hair/kurta/spec/must` and is NOT a likeness.
+   `zone` is the postal block the person comes from, for the PIN lookup.
+   ======================================================================= */
+const NETAS=[
+{score:1,name:"Manik Sarkar",post:"Chief Minister of Tripura, 1998–2018",
+ pic:"photos/cut_sarkar.webp", zone:"Tripura",
+ tag:"Nothing on file", id:"No corruption case was ever filed.",
+ head:"Twenty years in power, ₹2,410 in the bank.",
+ desc:"Five terms as Chief Minister of Tripura, and his own election affidavits show the balance going <i>down</i>. In 2013 he declared ₹9,720 in the bank and ₹1,080 in hand. By 2018 it was ₹2,410 and ₹1,520. He signed his salary over to the party and lived on an allowance. No corruption case was ever filed against him by anybody. He is the zero mark on this meter, the thing the other nine get measured against.",
+ rec:[["Case","None ever filed"],["Court","Has not had the pleasure"],["Sentence","—"],["Bank balance, 2018 affidavit","₹2,410",1]],
+ verd:"You return the office pen every evening. Colleagues find you exhausting and they are not wrong.",
+ skin:"#C98B5E",hair:"white",kurta:"#F2EEE3",spec:"clear",must:"none"},
+
+{score:2,name:"R. Balakrishna Pillai",post:"Kerala Minister for Electricity",
+ pic:"photos/cut_pillai.webp", zone:"Kerala",
+ tag:"One year, thirty years late", id:"Supreme Court, 2011. One year rigorous imprisonment.",
+ head:"Acquitted by the High Court. The opposition leader appealed himself.",
+ desc:"The Idamalayar dam contract was handed out in the 1980s. The Kerala High Court acquitted him and that looked like the end of it, except V. S. Achuthanandan took the matter to the Supreme Court personally. In February 2011 the Supreme Court set the acquittal aside, convicted him under the Prevention of Corruption Act and gave him one year's rigorous imprisonment with a ₹10,000 fine. He surrendered the next day, the first former minister in Kerala to go to jail for corruption.",
+ rec:[["Case","Idamalayar dam contract"],["Court","Supreme Court, Feb 2011"],["Sentence","1 year RI + ₹10,000",1],["Note","High Court acquittal reversed"]],
+ verd:"You would beat it comfortably in the High Court and lose it in the Supreme Court three decades later.",
+ skin:"#B97C4F",hair:"white",kurta:"#E6E0CE",spec:"clear",must:"thin"},
+
+{score:3,name:"Dilip Ray",post:"Union Minister of State for Coal, 1999",
+ pic:null, zone:"Odisha",
+ tag:"Three years for coal", id:"Special CBI court, 2020. Three years.",
+ head:"The coal minister, convicted over a coal block.",
+ desc:"In 1999 the Brahmadiha block in Giridih, Jharkhand went to a private company. Twenty-one years later, in October 2020, a special CBI court convicted him of criminal conspiracy along with two senior coal ministry officials, the company and its director. The CBI stood up and asked the court for life imprisonment. The court thought about it and gave him three years.",
+ rec:[["Case","Brahmadiha coal block, 1999"],["Court","Special CBI court, Oct 2020"],["Sentence","3 years",1],["CBI asked for","Life imprisonment"]],
+ verd:"You sign whatever is put in front of you, and twenty-one years later somebody finally reads it.",
+ skin:"#C98B5E",hair:"grey",kurta:"#A9BDD6",spec:"clear",must:"none"},
+
+{score:4,name:"Madhu Koda",post:"Chief Minister of Jharkhand, 2006–2008",
+ pic:"photos/cut_koda.webp", zone:"Bihar and Jharkhand",
+ tag:"Three years and no ballot", id:"Special CBI court, 2017. Three years and ₹25 lakh.",
+ head:"Nobody recommended the company. The committee cleared it anyway.",
+ desc:"Rajhara North coal block. Neither the Jharkhand government nor the steel ministry had recommended the applicant, and the screening committee waved it through regardless. In December 2017 a special CBI court convicted him along with a former Coal Secretary and a former Chief Secretary, three years each, ₹25 lakh for him. In October 2024 he asked the High Court to stay the conviction so he could contest the assembly election. Refused. The Supreme Court declined to interfere. He watched that election from outside.",
+ rec:[["Case","Rajhara North coal block"],["Court","Special CBI court, Dec 2017"],["Sentence","3 years + ₹25 lakh",1],["October 2024","Barred from contesting"]],
+ verd:"You get the thing done, you get it done for everyone, and then one day the returning officer says no.",
+ skin:"#A86A3C",hair:"black",kurta:"#F2EEE3",spec:"none",must:"thick"},
+
+{score:5,name:"Rasheed Masood",post:"Union Minister of State for Health, 1990–91",
+ pic:null, zone:"Uttar Pradesh",
+ tag:"First one Lily Thomas caught", id:"Special CBI court, 2013. Four years, seat gone.",
+ head:"Sold MBBS seats meant for Tripura. Lost his seat in Parliament.",
+ desc:"As health minister he put undeserving candidates into MBBS seats reserved for Tripura out of the central pool. A special CBI court convicted him in September 2013 and gave him four years. Three months earlier the Supreme Court's Lily Thomas judgment had taken away the shield that let convicted MPs sit tight while they appealed. He was the very first member of Parliament it caught, which is a sort of record.",
+ rec:[["Case","MBBS central-pool seats, 1990–91"],["Court","Special CBI court, Sept 2013"],["Sentence","4 years",1],["First","MP disqualified under Lily Thomas"]],
+ verd:"You do quiet favours for other people's nephews. One of the nephews keeps the paperwork.",
+ skin:"#B97C4F",hair:"cap",kurta:"#E6E0CE",spec:"clear",must:"beard"},
+
+{score:6,name:"Bangaru Laxman",post:"National President, BJP, 2000–01",
+ pic:null, zone:"Telangana",
+ tag:"One lakh, on video", id:"Special CBI court, 2012. Four years.",
+ head:"₹1 lakh, on camera, from an arms dealer who did not exist.",
+ desc:"In 2001 reporters from Tehelka walked in posing as arms dealers and filmed him accepting ₹1 lakh for a defence contract that was entirely invented. The tape went on television and he was gone within days. Eleven years later, in April 2012, a special CBI court convicted him under the Prevention of Corruption Act. The maximum the law allowed was five years. He pleaded age and a bypass surgery and asked for the minimum. The court gave four. The High Court refused to suspend it, and he died in 2014 with the appeal still unresolved.",
+ rec:[["Case","Tehelka sting, fictitious arms deal"],["Court","Special CBI court, Apr 2012"],["Sentence","4 years + ₹1 lakh fine",1],["The bribe itself","₹1 lakh, filmed"]],
+ verd:"You take the small amount. It is always the small amount that has a camera pointed at it.",
+ skin:"#A86A3C",hair:"grey",kurta:"#F2EEE3",spec:"dark",must:"thick"},
+
+{score:7,name:"V. K. Sasikala",post:"AIADMK, Tamil Nadu",
+ pic:"photos/cut_sasikala.webp", zone:"Tamil Nadu",
+ tag:"Served every single day", id:"Supreme Court, 2017. Four years, served in full.",
+ head:"Four years, all of them, and a ₹10 crore fine.",
+ desc:"The disproportionate assets case opened in 1996 and refused to die. A trial court convicted. The Karnataka High Court acquitted on a calculation the Supreme Court later described as a misreading of the evidence and faulty arithmetic. In February 2017 the Supreme Court restored the conviction, four years and a ₹10 crore fine, and told her to surrender immediately. She went into Parappana Agrahara in Bengaluru and came out in January 2021 with the term complete. Her review petition was dismissed.",
+ rec:[["Case","Disproportionate assets"],["Court","Supreme Court, Feb 2017"],["Sentence","4 years + ₹10 crore",1],["Served","In full, released Jan 2021"]],
+ verd:"You keep nothing in your own name. That habit is precisely how they end up finding all of it.",
+ skin:"#C98B5E",hair:"saree",kurta:"#14904E",spec:"clear",must:"none"},
+
+{score:8,name:"Sukh Ram",post:"Union Minister for Communications, 1993–96",
+ pic:null, zone:"Himachal Pradesh",
+ tag:"Three convictions", id:"Convicted three times. Longest term, five years.",
+ head:"Convicted three separate times, for the same ministry.",
+ desc:"2002: three years for buying substandard radio equipment. 2009: three years for disproportionate assets. 2011: five years for taking ₹3 lakh to hand a cable contract to a private firm back in 1996. Three corruption convictions across three decades, all of them orbiting one ministry. The 1996 raid on his official bungalow is the part everyone remembers, and the reported figures for what was found there are so far apart that this card is not going to pick one.",
+ rec:[["Convictions","Three: 2002, 2009, 2011",1],["Longest sentence","5 years"],["Court","Special CBI courts, Delhi"],["Cash found in the raid","Reports disagree wildly"]],
+ verd:"You do it, then you do it again, and then once more, and somehow it is the same department every time.",
+ skin:"#C98B5E",hair:"white",kurta:"#F2EEE3",spec:"clear",must:"thin"},
+
+{score:9,name:"Om Prakash Chautala",post:"Chief Minister of Haryana, five times",
+ pic:"photos/cut_chautala.webp", zone:"Haryana",
+ tag:"Ten years", id:"Special CBI court, 2013. Ten years, upheld twice.",
+ head:"3,206 teachers hired illegally. Ten years.",
+ desc:"In 2000 Haryana recruited 3,206 junior basic trained teachers. In January 2013 a special CBI court held him the main conspirator and sentenced him to ten years along with his son Ajay and eight others. The Delhi High Court upheld it in March 2015. The Supreme Court threw out the challenge the same year. He served the sentence, came out in July 2021, and died in December 2024 at 89, cremated with state honours.",
+ rec:[["Case","JBT teacher recruitment, 2000"],["Court","Special CBI court, Jan 2013"],["Sentence","10 years",1],["Upheld by","Delhi High Court and Supreme Court"]],
+ verd:"You run a recruitment drive like a family business. The trouble is that 3,206 people can all talk.",
+ skin:"#B97C4F",hair:"white",kurta:"#E6E0CE",spec:"clear",must:"thick"},
+
+{score:10,name:"Lalu Prasad Yadav",post:"Chief Minister of Bihar, Union Railway Minister",
+ pic:"photos/cut_lalu.webp", zone:"Bihar and Jharkhand",
+ tag:"Five convictions, one scam", id:"Five convictions. About fourteen years on paper.",
+ head:"Six cases. Five convictions. Fourteen years on paper.",
+ desc:"Money drawn from Bihar treasuries for cattle feed and medicine that was never delivered to cattle that largely were not there. Six cases came out of it and he has been convicted in five, with sentences running from three and a half years up to five, and ₹60 lakh in fines in the Doranda case alone. Fourteen years in total. He is out on bail with appeals pending, the Supreme Court having declined to cancel that bail while asking the High Court to please get on with hearing them.",
+ rec:[["Case","Fodder scam, Bihar treasuries"],["Convicted in","Five of the six cases",1],["Total sentence","About 14 years"],["Status","On bail, appeals pending"]],
+ verd:"Five convictions, and they still come out to see you. Honestly, that is the frightening part.",
+ skin:"#A86A3C",hair:"white",kurta:"#F2EEE3",spec:"none",must:"thick"}
+];
+
+/* ---------- stencil faces for the four with no free photograph ---------- */
+const INK="#0B0A09", GOLD="#FFC400", MAR="#FF7A1A", RED="#DE2A18";
+function shade(hex,amt){const n=parseInt(hex.slice(1),16);
+  const c=[n>>16,(n>>8)&255,n&255].map(v=>Math.max(0,Math.min(255,v+amt)));
+  return "#"+c.map(v=>v.toString(16).padStart(2,"0")).join("");}
+
+function face(n){
+  const s=n.score, sk=n.skin, dk=shade(sk,-46);
+  const garland=s>=4, dark=n.spec==="dark", chains=s>=8, crown=s>=10;
+  let g="";
+  g+=`<path d="M10 215 C10 172 52 152 100 152 C148 152 190 172 190 215 Z" fill="${n.kurta}" stroke="${INK}" stroke-width="5"/>`;
+  g+=`<path d="M100 152 L84 215 M100 152 L116 215" stroke="${INK}" stroke-width="4" fill="none"/>`;
+  g+=`<path d="M84 124 h32 v30 h-32 Z" fill="${dk}" stroke="${INK}" stroke-width="5"/>`;
+  g+=`<circle cx="53" cy="92" r="10" fill="${sk}" stroke="${INK}" stroke-width="5"/>`;
+  g+=`<circle cx="147" cy="92" r="10" fill="${sk}" stroke="${INK}" stroke-width="5"/>`;
+  g+=`<ellipse cx="100" cy="86" rx="47" ry="55" fill="${sk}" stroke="${INK}" stroke-width="5"/>`;
+  const hc = n.hair==="white"?"#F2EEE3" : n.hair==="grey"?"#B9B2A4" : "#1A1713";
+  if(n.hair==="cap"){
+    g+=`<path d="M52 60 C58 28 142 28 148 60 Z" fill="#F2EEE3" stroke="${INK}" stroke-width="5"/>`;
+    g+=`<path d="M48 60 h104 v10 h-104 Z" fill="#F2EEE3" stroke="${INK}" stroke-width="5"/>`;
+  }else if(n.hair==="saree"){
+    g+=`<path d="M55 74 C58 36 142 36 145 74 C136 58 64 58 55 74 Z" fill="#1A1713" stroke="${INK}" stroke-width="5"/>`;
+    g+=`<path d="M44 96 C40 40 160 40 156 96 C156 60 44 60 44 96 Z" fill="${n.kurta}" opacity=".92" stroke="${INK}" stroke-width="5"/>`;
+    g+=`<circle cx="100" cy="60" r="6" fill="${RED}"/>`;
+  }else{
+    g+=`<path d="M53 78 C55 38 78 28 100 28 C122 28 145 38 147 78 C139 56 122 48 100 48 C78 48 61 56 53 78 Z" fill="${hc}" stroke="${INK}" stroke-width="5"/>`;
+  }
+  if(n.spec==="none"){
+    g+=`<circle cx="81" cy="88" r="6" fill="${INK}"/><circle cx="119" cy="88" r="6" fill="${INK}"/>`;
+  }else{
+    const fill = dark ? INK : "rgba(255,255,255,.35)";
+    g+=`<path d="M62 88 h34 v22 h-34 Z M104 88 h34 v22 h-34 Z" fill="${fill}" stroke="${INK}" stroke-width="5"/>`;
+    g+=`<path d="M96 97 h8 M62 92 L48 88 M138 92 L152 88" stroke="${INK}" stroke-width="5" fill="none"/>`;
+    if(!dark) g+=`<circle cx="79" cy="99" r="4.5" fill="${INK}"/><circle cx="121" cy="99" r="4.5" fill="${INK}"/>`;
+  }
+  g+=`<path d="M100 98 L94 118 h12" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  if(n.must==="thick") g+=`<path d="M72 126 C84 118 116 118 128 126 C118 136 82 136 72 126 Z" fill="${INK}"/>`;
+  if(n.must==="thin")  g+=`<path d="M78 126 h44" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`;
+  if(n.must==="beard"){
+    g+=`<path d="M58 100 C56 140 78 141 100 141 C122 141 144 140 142 100 C140 128 120 132 100 132 C80 132 60 128 58 100 Z" fill="${INK}" opacity=".88"/>`;
+    g+=`<path d="M74 122 C84 116 116 116 126 122 C116 130 84 130 74 122 Z" fill="${INK}"/>`;
+  }
+  const w = 10 + s*1.2;
+  if(n.must!=="beard") g+=`<path d="M${100-w} 136 Q100 ${140+s*.7} ${100+w} 136" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
+  if(garland){
+    for(let i=0;i<=14;i++){const t=i/14, x=46+t*108, y=150+Math.sin(t*Math.PI)*46;
+      g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${i%2?MAR:GOLD}" stroke="${INK}" stroke-width="3"/>`;}
+  }
+  if(chains){
+    for(let i=1;i<=Math.min(3,s-7);i++)
+      g+=`<path d="M${74-i*7} 158 Q100 ${184+i*13} ${126+i*7} 158" fill="none" stroke="${GOLD}" stroke-width="6" stroke-linecap="round"/>`;
+  }
+  if(crown){
+    g+=`<path d="M58 34 L68 6 L84 26 L100 0 L116 26 L132 6 L142 34 Z" fill="${GOLD}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  }
+  return `<svg viewBox="0 0 200 215" role="img" aria-label="Drawn stencil, not a likeness">${g}</svg>`;
+}
+function portraitFor(n,small){
+  if(n.pic) return `<img src="${n.pic}" alt="${n.name}, cut out from a freely licensed photograph" loading="lazy">`;
+  return face(n) + (small?"":`<span style="position:absolute;left:0;bottom:46px;background:#0B0A09;color:#FFC400;font-size:9px;letter-spacing:.14em;padding:3px 6px;text-transform:uppercase">No free photo &middot; drawn</span>`);
+}
+const plateColour=s=> s<=2?"var(--paan)" : s<=5?"var(--neel)" : s<=8?"var(--rust)" : "var(--sindoor)";
+
+/* ---------- ticker ---------- */
+const HEADS=["Fodder scam","JBT teachers","Two coal blocks","Tehelka sting","MBBS seats",
+  "Disproportionate assets","Idamalayar dam","Telecom cables","₹2,410 in the bank"];
+$("run").innerHTML=[0,1].map(()=>`<span>${HEADS.map(h=>`${h}<b>&#9670;</b>`).join("")}</span>`).join("");
+
+/* ---------- the dial ---------- */
+const tiles=$("tiles"), slider=$("slider");
+NETAS.forEach((n,i)=>{
+  const b=document.createElement("button");
+  b.className="tile"; b.type="button"; b.title=n.name;
+  b.setAttribute("aria-current", i===0?"true":"false");
+  b.innerHTML=`<span class="n">${n.score}</span>${portraitFor(n,true)}`;
+  b.addEventListener("click",()=>{slider.value=n.score;show(i);});
+  tiles.appendChild(b);
+});
+
+const recRows=rows=>rows.map(([k,v,hot])=>
+  `<div class="row"><dt>${k}</dt><span class="lead"></span><dd class="${hot?"hot":""}">${v}</dd></div>`).join("");
+
+function show(i){
+  const n=NETAS[i];
+  $("portrait").innerHTML=portraitFor(n);
+  $("bignum").textContent=n.score;
+  $("tagnum").textContent=String(n.score).padStart(2,"0");
+  $("capnum").textContent=String(n.score).padStart(2,"0");
+  $("tagtxt").textContent=n.tag;
+  $("idline").textContent=n.id;
+  $("nm").textContent=n.name;
+  $("po").textContent=n.post;
+  $("head").textContent=n.head;
+  $("desc").innerHTML=`<p>${n.desc}</p>`;
+  $("rec").innerHTML=recRows(n.rec);
+  $("meter").querySelector(".plate").style.background=plateColour(n.score);
+  [...tiles.children].forEach((b,j)=>b.setAttribute("aria-current", j===i?"true":"false"));
+  const b=tiles.children[i];
+  tiles.scrollTo({left:b.offsetLeft - tiles.clientWidth/2 + b.clientWidth/2, behavior:"smooth"});
+}
+slider.addEventListener("input",()=>show(+slider.value-1));
+show(0);
+
+/* ---------- jump to the quiz ---------- */
+$("toQuiz").addEventListener("click",()=>goTo("quiz"));
+
+/* =======================================================================
+   PIN code -> postal block -> whoever on this list of ten is from there.
+   Prefix table is India Post's, as set out in the Postal Index Number
+   article linked in the credits. Three-digit prefixes are checked first,
+   because they are the carve-outs from the two-digit blocks.
+   ======================================================================= */
+const PIN3=[["396","Dadra and Nagar Haveli and Daman and Diu"],["403","Goa"],["605","Puducherry"],
+  ["682","Lakshadweep"],["737","Sikkim"],["744","Andaman and Nicobar Islands"],
+  ["790","Arunachal Pradesh"],["791","Arunachal Pradesh"],["792","Arunachal Pradesh"],
+  ["793","Meghalaya"],["794","Meghalaya"],["795","Manipur"],["796","Mizoram"],
+  ["797","Nagaland"],["798","Nagaland"],["799","Tripura"]];
+const PIN2={11:"Delhi",12:"Haryana",13:"Haryana",14:"Punjab",15:"Punjab",16:"Chandigarh",
+  17:"Himachal Pradesh",18:"Jammu and Kashmir",19:"Jammu and Kashmir",
+  20:"Uttar Pradesh",21:"Uttar Pradesh",22:"Uttar Pradesh",23:"Uttar Pradesh",24:"Uttar Pradesh",
+  25:"Uttar Pradesh",26:"Uttar Pradesh",27:"Uttar Pradesh",28:"Uttar Pradesh",
+  30:"Rajasthan",31:"Rajasthan",32:"Rajasthan",33:"Rajasthan",34:"Rajasthan",
+  36:"Gujarat",37:"Gujarat",38:"Gujarat",39:"Gujarat",
+  40:"Maharashtra",41:"Maharashtra",42:"Maharashtra",43:"Maharashtra",44:"Maharashtra",
+  45:"Madhya Pradesh",46:"Madhya Pradesh",47:"Madhya Pradesh",48:"Madhya Pradesh",49:"Chhattisgarh",
+  50:"Telangana",51:"Andhra Pradesh",52:"Andhra Pradesh",53:"Andhra Pradesh",
+  56:"Karnataka",57:"Karnataka",58:"Karnataka",59:"Karnataka",
+  60:"Tamil Nadu",61:"Tamil Nadu",62:"Tamil Nadu",63:"Tamil Nadu",64:"Tamil Nadu",65:"Tamil Nadu",66:"Tamil Nadu",
+  67:"Kerala",68:"Kerala",69:"Kerala",
+  70:"West Bengal",71:"West Bengal",72:"West Bengal",73:"West Bengal",74:"West Bengal",
+  75:"Odisha",76:"Odisha",77:"Odisha",78:"Assam",
+  80:"Bihar and Jharkhand",81:"Bihar and Jharkhand",82:"Bihar and Jharkhand",
+  83:"Bihar and Jharkhand",84:"Bihar and Jharkhand",85:"Bihar and Jharkhand",
+  90:"Army Postal Service",91:"Army Postal Service",92:"Army Postal Service",93:"Army Postal Service",
+  94:"Army Postal Service",95:"Army Postal Service",96:"Army Postal Service",97:"Army Postal Service",
+  98:"Army Postal Service",99:"Army Postal Service"};
+
+function blockFor(pin){
+  const three=PIN3.find(([p])=>pin.startsWith(p));
+  if(three) return three[1];
+  return PIN2[+pin.slice(0,2)] || null;
+}
+function findPin(){
+  const pin=($("pinIn").value||"").replace(/\D/g,"");
+  const out=$("pinOut"); out.className="pinout";
+  if(pin.length!==6){ out.classList.add("bad"); out.textContent="Six digits, please. 110001, that sort of thing."; return; }
+  const block=blockFor(pin);
+  if(!block){ out.classList.add("bad"); out.textContent="India Post does not use that block. Check the number."; return; }
+  if(block==="Army Postal Service"){
+    out.textContent="That is a field post office. Nobody on our ten is posted there, and we are not going to start.";
+    $("pinFlash").classList.remove("on");
+    return;
+  }
+  const hits=NETAS.filter(n=>n.zone===block);
+  if(!hits.length){
+    out.textContent=block+". Nobody from your block made our ten, which proves nothing at all about your block.";
+    $("pinFlash").classList.remove("on");
+    return;
+  }
+  const pick=hits[(+pin.slice(2))%hits.length];
+  out.textContent=block+" → "+pick.name+". Sending you to the dial.";
+  const flash=$("pinFlash");
+  flash.textContent="PIN "+pin+" • "+block+(hits.length>1?" • two of our ten come from here, this is one":"")+" • "+pick.name;
+  flash.classList.add("on");
+  slider.value=pick.score; show(pick.score-1);
+  goTo("meter");
+}
+$("pinGo").addEventListener("click",findPin);
+$("pinIn").addEventListener("keydown",e=>{ if(e.key==="Enter") findPin(); });
+
+/* ---------- the twin quiz ---------- */
+const QS=[
+ {q:"No helmet. The constable waves you over.",
+  a:["Take the challan and pay it online that evening.",
+     "Argue about the rule until he loses interest in you.",
+     "Mention, gently, that you know someone at the thana.",
+     "Fold two hundred into the licence before handing it over."]},
+ {q:"The office stationery cupboard, honestly now.",
+  a:["Nothing belonging to the office has ever left with me.",
+     "One pen, by accident, and it came back the next day.",
+     "The good stapler lives at my desk and everyone knows it.",
+     "My entire house runs on A4 paper and printer ink."]},
+ {q:"Your file has been pending with sir for three weeks.",
+  a:["Wait. It is a queue and I am standing in it.",
+     "Call every second day until somebody moves it along.",
+     "Find out which cousin of mine went to school with sir.",
+     "Ask the peon what the going rate is this month."]}
+];
+const answers=[null,null,null];
+$("qs").innerHTML=QS.map((o,qi)=>`
+  <div class="q">
+    <div class="ask"><span class="num">${qi+1}</span><span class="txt">${o.q}</span></div>
+    <div class="opts" role="group">${o.a.map((t,ai)=>
+      `<button class="opt" type="button" data-q="${qi}" data-a="${ai}" aria-pressed="false"><span class="box"></span><span class="lbl">${t}</span></button>`
+    ).join("")}</div>
+  </div>`).join("");
+
+$("qs").addEventListener("click",e=>{
+  const b=e.target.closest(".opt"); if(!b) return;
+  const qi=+b.dataset.q;
+  answers[qi]=+b.dataset.a;
+  b.parentElement.querySelectorAll(".opt").forEach(o=>o.setAttribute("aria-pressed","false"));
+  b.setAttribute("aria-pressed","true");
+  const done=answers.every(v=>v!==null);
+  $("runBtn").disabled=!done;
+  $("hint").textContent=done?"Engine ready":`${answers.filter(v=>v!==null).length} of 3 answered`;
+});
+
+const LINES=[
+ "> booting neta_match_engine v4.2 (unaudited, like everything else)",
+ "> loading 1.4 crore voter rolls ............ ok",
+ "> measuring moustache curvature against national average",
+ "> cross-checking your chai expenses with your declared income",
+ "> querying Swiss bank LinkedIn connections ... 0 results, suspicious",
+ "> running tender-pattern similarity scan ... 1 strong hit",
+ "> consulting one retired clerk named Mishra ji",
+ "> match located. preparing the bad news."
+];
+let timers=[];
+function runScan(){
+  $("runBtn").disabled=true;
+  $("out").classList.remove("on");
+  const box=$("scanin"); box.innerHTML=""; $("scan").classList.add("on");
+  goTo("scan");
+  timers.forEach(clearTimeout); timers=[];
+  LINES.forEach((t,i)=>timers.push(setTimeout(()=>{
+    const d=document.createElement("div");
+    d.className="ln"+(i===LINES.length-1?" hit":""); d.textContent=t; box.appendChild(d);
+  },250*i)));
+  timers.push(setTimeout(result,250*LINES.length+450));
+}
+function result(){
+  const total=answers.reduce((a,b)=>a+b,0);     /* 0..9 reaches every stop */
+  const n=NETAS[total];
+  $("pct").textContent=(72+total*3)+"%";
+  $("oport").innerHTML=portraitFor(n);
+  $("obig").textContent=n.score;
+  $("otag").textContent=n.tag;
+  $("ocap").textContent=String(n.score).padStart(2,"0");
+  $("onm").textContent=n.name;
+  $("opo").textContent=n.post;
+  $("ohead").textContent=n.head;
+  $("odesc").innerHTML=`<p>${n.desc}</p><dl class="rec">${recRows(n.rec)}</dl>`;
+  $("overd").textContent=n.verd;
+  $("out").querySelector(".plate").style.background=plateColour(n.score);
+  $("scan").classList.remove("on");
+  $("out").classList.add("on");
+  goTo("out");
+  $("runBtn").disabled=false;
+}
+$("runBtn").addEventListener("click",runScan);
+$("again").addEventListener("click",()=>{
+  $("out").classList.remove("on");
+  goTo("quiz");
+});
+</script>
+</body>
+</html>
